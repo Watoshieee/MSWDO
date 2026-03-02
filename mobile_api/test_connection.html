@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Database Connection</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: 0 auto; }
+        input, button, select { padding: 10px; margin: 5px; width: 100%; box-sizing: border-box; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow: auto; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .test-btn { background: #4CAF50; color: white; border: none; cursor: pointer; }
+        .test-btn:hover { background: #45a049; }
+    </style>
+</head>
+<body>
+    <h2>🔌 Test Database Connection</h2>
+    
+    <div id="connectionStatus">Checking database connection...</div>
+    
+    <h3>Select Test Account:</h3>
+    <select id="accountSelect">
+        <option value="superadmin|admin123">Super Admin: superadmin / admin123</option>
+        <option value="admin_magdalena|admin123">Admin Magdalena: admin_magdalena / admin123</option>
+        <option value="admin_liliw|admin123">Admin Liliw: admin_liliw / admin123</option>
+        <option value="admin_majayjay|admin123">Admin Majayjay: admin_majayjay / admin123</option>
+        <option value="user1|admin123">User: user1 / admin123</option>
+    </select>
+    
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Username" value="superadmin">
+        <input type="password" id="password" placeholder="Password" value="admin123">
+        <button type="submit" class="test-btn">Test Login</button>
+    </form>
+    
+    <h3>Response:</h3>
+    <pre id="response">Waiting for test...</pre>
+
+    <script>
+        // Check database connection
+        fetch('/MSWDO/mobile_api/config/database.php')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('connectionStatus').innerHTML = '✅ Database connected!';
+            })
+            .catch(error => {
+                document.getElementById('connectionStatus').innerHTML = '❌ Database connection failed: ' + error;
+            });
+        
+        // Populate from select
+        document.getElementById('accountSelect').addEventListener('change', function() {
+            const [username, password] = this.value.split('|');
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+        });
+        
+        // Test login
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new URLSearchParams();
+            formData.append('username', document.getElementById('username').value);
+            formData.append('password', document.getElementById('password').value);
+            
+            document.getElementById('response').textContent = 'Loading...';
+            
+            try {
+                const response = await fetch('/MSWDO/mobile_api/auth/login.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData
+                });
+                
+                const text = await response.text();
+                
+                try {
+                    const json = JSON.parse(text);
+                    document.getElementById('response').textContent = JSON.stringify(json, null, 2);
+                } catch (e) {
+                    document.getElementById('response').textContent = text;
+                }
+            } catch (error) {
+                document.getElementById('response').textContent = 'Error: ' + error;
+            }
+        });
+    </script>
+</body>
+</html>

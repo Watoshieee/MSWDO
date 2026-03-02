@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Working Test</title>
+</head>
+<body>
+    <h2>Working Test</h2>
+    
+    <div id="status">Ready</div>
+    
+    <script>
+        async function runTests() {
+            const status = document.getElementById('status');
+            
+            // Test 1: Simple GET
+            status.innerHTML = 'Test 1: Testing GET...';
+            try {
+                let response = await fetch('/MSWDO/mobile_api/auth/login_simple.php');
+                let text = await response.text();
+                status.innerHTML = 'Test 1: Success!<br><pre>' + text + '</pre>';
+            } catch (e) {
+                status.innerHTML = 'Test 1 Failed: ' + e;
+                return;
+            }
+            
+            // Test 2: Simple POST
+            status.innerHTML += '<br>Test 2: Testing POST...';
+            try {
+                let formData = new URLSearchParams();
+                formData.append('test', 'value');
+                
+                let response = await fetch('/MSWDO/mobile_api/auth/login_simple.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                let text = await response.text();
+                status.innerHTML += '<br>Test 2: Success!<br><pre>' + text + '</pre>';
+            } catch (e) {
+                status.innerHTML += '<br>Test 2 Failed: ' + e;
+            }
+        }
+        
+        runTests();
+    </script>
+</body>
+</html>

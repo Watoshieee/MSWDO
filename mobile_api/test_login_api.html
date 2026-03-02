@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login API</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: 0 auto; }
+        input, button, select { padding: 10px; margin: 5px; width: 100%; box-sizing: border-box; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h2>🔐 Test Login API</h2>
+    
+    <select id="testAccount">
+        <option value="user1|admin123">User: user1 / admin123</option>
+        <option value="admin_magdalena|admin123">Admin (Magdalena): admin_magdalena / admin123</option>
+        <option value="admin_liliw|admin123">Admin (Liliw): admin_liliw / admin123</option>
+        <option value="admin_majayjay|admin123">Admin (Majayjay): admin_majayjay / admin123</option>
+        <option value="superadmin|admin123">Super Admin: superadmin / admin123</option>
+    </select>
+    
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Username" value="user1">
+        <input type="password" id="password" placeholder="Password" value="admin123">
+        <button type="submit">Test Login</button>
+    </form>
+    
+    <h3>Response:</h3>
+    <pre id="response">Waiting for login...</pre>
+
+    <script>
+        // Populate from select
+        document.getElementById('testAccount').addEventListener('change', function() {
+            const [username, password] = this.value.split('|');
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+        });
+        
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('password', password);
+            
+            document.getElementById('response').textContent = 'Loading...';
+            
+            fetch('http://192.168.1.23/MSWDO/mobile_api/auth/login.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('response').textContent = JSON.stringify(data, null, 2);
+            })
+            .catch(error => {
+                document.getElementById('response').textContent = 'Error: ' + error;
+            });
+        });
+    </script>
+</body>
+</html>

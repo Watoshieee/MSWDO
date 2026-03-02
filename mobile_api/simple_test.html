@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple API Test</title>
+</head>
+<body>
+    <h2>Simple Login Test</h2>
+    
+    <form id="loginForm">
+        <input type="text" id="username" value="superadmin" placeholder="Username"><br>
+        <input type="password" id="password" value="admin123" placeholder="Password"><br>
+        <button type="submit">Test Login</button>
+    </form>
+    
+    <h3>Response:</h3>
+    <pre id="response">Waiting...</pre>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new URLSearchParams();
+            formData.append('username', document.getElementById('username').value);
+            formData.append('password', document.getElementById('password').value);
+            
+            document.getElementById('response').textContent = 'Loading...';
+            
+            try {
+                const response = await fetch('/MSWDO/mobile_api/auth/login.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData
+                });
+                
+                const text = await response.text();
+                document.getElementById('response').textContent = text;
+                
+                try {
+                    const json = JSON.parse(text);
+                    document.getElementById('response').textContent = JSON.stringify(json, null, 2);
+                } catch (e) {
+                    // Not JSON, show raw text
+                }
+            } catch (error) {
+                document.getElementById('response').textContent = 'Error: ' + error;
+            }
+        });
+    </script>
+</body>
+</html>

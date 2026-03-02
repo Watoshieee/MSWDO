@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Minimal API Test</title>
+</head>
+<body>
+    <h2>Minimal API Test</h2>
+    
+    <button onclick="testGet()">Test GET Request</button>
+    <button onclick="testPost()">Test POST Request</button>
+    
+    <h3>Response:</h3>
+    <pre id="response">Click a button...</pre>
+
+    <script>
+        function testGet() {
+            fetch('/MSWDO/mobile_api/auth/login_simple.php')
+                .then(response => response.text())
+                .then(text => {
+                    document.getElementById('response').textContent = text;
+                })
+                .catch(error => {
+                    document.getElementById('response').textContent = 'Error: ' + error;
+                });
+        }
+        
+        function testPost() {
+            const formData = new URLSearchParams();
+            formData.append('test', 'hello');
+            
+            fetch('/MSWDO/mobile_api/auth/login_simple.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.text())
+                .then(text => {
+                    document.getElementById('response').textContent = text;
+                })
+                .catch(error => {
+                    document.getElementById('response').textContent = 'Error: ' + error;
+                });
+        }
+    </script>
+</body>
+</html>
